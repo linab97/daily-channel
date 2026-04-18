@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Daily Channel</title>
+  <style>
+    body { margin: 0; background: black; }
+    #player { width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+
+<div id="player"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+let player;
+let currentBlock = "";
+
+// --- YOUR VIDEO LIBRARIES ---
+
+const morning = [
+  "HKi3vP2Nqr0", // Anima Christi
+  "9C9oqyDlVC0", // Morning Prayer
+  "B0lwEAXQEeQ"  // Water
+];
+
+const coreWorkout = ["oN2CRNkAE4w"];
+
+const worshipWorkout = [
+  "DU5bMb1KNsk","-SoXKQJyW6Y","DMD2ajVcmA4","nLJhTkLhK5U",
+  "EMiRkZQv4Xg","bagh8FUveq4","nEFT9cvU8gk","f0S0SYmmCcU",
+  "rTBbQbi3S4Q","QbzkSLsvdS0","4SFohDPGTuY","VcUXYC87Bls"
+];
+
+const prayerReset = ["P1xhW1u5pho"]; // St Patrick
+
+const calm = [
+  "AZg7y5SsCtk", // Classical
+  "B0lwEAXQEeQ"  // Water again
+];
+
+const cooking = [
+  "VIDEO_ID_HERE" // ← replace with Honeyjubu video you want first
+];
+
+// --- PLAYER INIT ---
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    videoId: morning[0],
+    playerVars: { autoplay: 1, controls: 0 },
+    events: {
+      onReady: () => startChannel(),
+      onStateChange: onVideoEnd
+    }
+  });
+}
+
+// --- CHANNEL LOGIC ---
+
+function startChannel() {
+  runScheduler();
+  setInterval(runScheduler, 10000); // check every 10 sec
+}
+
+function getTime() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+// --- BLOCK DEFINITIONS ---
+
+function runScheduler() {
+  const time = getTime();
+
+  // 12:00 = 720 minutes
+  if (time >= 720 && time < 780) {
+    switchBlock("cooking", playCooking);
+  }
+  else if (time < 480) {
+    switchBlock("morning", playMorning);
+  }
+  else if (time < 600) {
+    switchBlock("workout", playWorkout);
+  }
+  else if (time < 720) {
+    switchBlock("calm", playCalm);
+  }
+}
+
+// --- BLOCK SWITCHER ---
+
+function switchBlock(name, fn) {
+  if (currentBlock !== name) {
+    currentBlock = name;
+    fn();
+  }
+}
+
+// --- PLAY FUNCTIONS ---
+
+function playMorning() {
+  playSequence(morning);
+}
+
+function playWorkout() {
+  const mix = [...coreWorkout, ...shuffle(worshipWorkout)];
+  playSequence(mix);
+}
+
+function playCalm() {
+  playSequence(calm);
+}
+
+function playCooking() {
+  playSequence(cooking);
+}
+
+// --- SEQUENCE PLAYER ---
+
+let currentList = [];
+let index = 0;
+
+function playSequence(list) {
+  currentList = list;
+  index = 0;
+  player.loadVideoById(currentList[index]);
+}
+
+function onVideoEnd(event) {
+  if (event.data === 0) {
+    index++;
+    if (index >= currentList.length) index = 0;
+    player.loadVideoById(currentList[index]);
+  }
+}
+
+// --- UTIL ---
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+</script>
+
+</body>
+</html>
